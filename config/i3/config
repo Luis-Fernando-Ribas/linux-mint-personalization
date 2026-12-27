@@ -1,0 +1,263 @@
+
+# i3 config file (v4)
+#
+# https://i3wm.org/docs/userguide.html
+#
+# Configuração utilizando Super (Windows) como tecla modificadora.
+
+# ============================================================
+# MODIFICADOR PRINCIPAL
+# ============================================================
+
+set $mod Mod4
+
+# ============================================================
+# APARÊNCIA
+# ============================================================
+
+font pango:monospace 8
+
+# ============================================================
+# INICIALIZAÇÃO AUTOMÁTICA
+# ============================================================
+
+exec --no-startup-id dex --autostart --environment i3
+
+# Bloqueio da tela
+exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork
+
+# Gerenciamento de rede
+exec --no-startup-id nm-applet
+
+# ============================================================
+# CONTROLE DE ÁUDIO
+# ============================================================
+
+set $refresh_i3status killall -SIGUSR1 i3status
+
+bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +10% && $refresh_i3status
+bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -10% && $refresh_i3status
+bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle && $refresh_i3status
+bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle && $refresh_i3status
+
+# ============================================================
+# TECLAS DE DIREÇÃO
+# ============================================================
+
+set $up l
+set $down k
+set $left j
+set $right semicolon
+
+
+
+# Arrastar janelas flutuantes usando Super + mouse
+floating_modifier $mod
+
+# Arrastar janelas organizadas pela barra de título
+tiling_drag modifier titlebar
+
+# ============================================================
+# APLICATIVOS
+# ============================================================
+
+# Super + Enter: terminal
+bindsym $mod+Return exec i3-sensible-terminal
+
+# Super + D: menu Rofi
+bindsym $mod+d exec --no-startup-id rofi -show drun -show-icons
+
+# Super + B: Firefox
+bindsym $mod+b exec firefox
+
+# Super + Shift + V: Visual Studio Code
+bindsym $mod+Shift+v exec code
+
+# Super + Shift + F: gerenciador de arquivos Nemo
+bindsym $mod+Shift+f exec nemo
+
+# ============================================================
+# GERENCIAMENTO DE JANELAS
+# ============================================================
+
+# Fechar janela selecionada
+bindsym $mod+Shift+q kill
+
+# Navegar entre janelas
+bindsym $mod+$left focus left
+bindsym $mod+$down focus down
+bindsym $mod+$up focus up
+bindsym $mod+$right focus right
+
+# Navegar usando as setas
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+# Mover janelas
+bindsym $mod+Shift+$left move left
+bindsym $mod+Shift+$down move down
+bindsym $mod+Shift+$up move up
+bindsym $mod+Shift+$right move right
+
+# Mover janelas usando as setas
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+# ============================================================
+# DIVISÃO E LAYOUT DAS JANELAS
+# ============================================================
+
+# Divisão horizontal
+bindsym $mod+h split h
+
+# Divisão vertical
+bindsym $mod+v split v
+
+# Tela cheia
+bindsym $mod+f fullscreen toggle
+
+# Layout empilhado
+bindsym $mod+s layout stacking
+
+# Layout em abas
+bindsym $mod+w layout tabbed
+
+# Alternar orientação do layout
+bindsym $mod+e layout toggle split
+
+# Alternar entre janela flutuante e organizada
+bindsym $mod+Shift+space floating toggle
+
+# Alternar foco entre janelas flutuantes e organizadas
+bindsym $mod+space focus mode_toggle
+
+# Selecionar contêiner pai
+bindsym $mod+a focus parent
+
+# Selecionar contêiner filho (desativado)
+# bindsym $mod+d focus child
+
+# ============================================================
+# SCRATCHPAD
+# ============================================================
+
+# Enviar janela ao scratchpad
+bindsym $mod+Shift+minus move scratchpad
+
+# Mostrar ou ocultar janela do scratchpad
+bindsym $mod+minus scratchpad show
+
+# ============================================================
+# WORKSPACES
+# ============================================================
+
+set $ws1 "1"
+set $ws2 "2"
+set $ws3 "3"
+set $ws4 "4"
+set $ws5 "5"
+set $ws6 "6"
+set $ws7 "7"
+set $ws8 "8"
+set $ws9 "9"
+set $ws10 "10"
+
+# Alternar entre workspaces
+bindsym $mod+1 workspace number $ws1
+bindsym $mod+2 workspace number $ws2
+bindsym $mod+3 workspace number $ws3
+bindsym $mod+4 workspace number $ws4
+bindsym $mod+5 workspace number $ws5
+bindsym $mod+6 workspace number $ws6
+bindsym $mod+7 workspace number $ws7
+bindsym $mod+8 workspace number $ws8
+bindsym $mod+9 workspace number $ws9
+bindsym $mod+0 workspace number $ws10
+
+# Mover janelas para outros workspaces
+bindsym $mod+Shift+1 move container to workspace number $ws1
+bindsym $mod+Shift+2 move container to workspace number $ws2
+bindsym $mod+Shift+3 move container to workspace number $ws3
+bindsym $mod+Shift+4 move container to workspace number $ws4
+bindsym $mod+Shift+5 move container to workspace number $ws5
+bindsym $mod+Shift+6 move container to workspace number $ws6
+bindsym $mod+Shift+7 move container to workspace number $ws7
+bindsym $mod+Shift+8 move container to workspace number $ws8
+bindsym $mod+Shift+9 move container to workspace number $ws9
+bindsym $mod+Shift+0 move container to workspace number $ws10
+
+# ============================================================
+# CONTROLE DO I3
+# ============================================================
+
+# Recarregar configuração
+bindsym $mod+Shift+c reload
+
+# Controle de volume pelas teclas F5 e F6
+bindsym F5 exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -5%
+bindsym F6 exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +5%
+
+# Opção gráfica de energia
+bindsym $mod+Shift+e exec --no-startup-id ~/.local/bin/power-menu
+
+# Reiniciar i3 preservando a sessão
+bindsym $mod+Shift+r restart
+
+# Sair do i3
+# REDIMENSIONAMENTO DE JANELAS
+
+mode "resize" {
+
+    # Diminuir largura
+    bindsym $left resize shrink width 10 px or 10 ppt
+
+    # Aumentar altura
+    bindsym $down resize grow height 10 px or 10 ppt
+
+    # Diminuir altura
+    bindsym $up resize shrink height 10 px or 10 ppt
+
+    # Aumentar largura
+    bindsym $right resize grow width 10 px or 10 ppt
+
+    # Controles com setas
+    bindsym Left resize shrink width 10 px or 10 ppt
+    bindsym Down resize grow height 10 px or 10 ppt
+    bindsym Up resize shrink height 10 px or 10 ppt
+    bindsym Right resize grow width 10 px or 10 ppt
+
+    # Sair do modo de redimensionamento
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+    bindsym $mod+r mode "default"
+}
+
+# Entrar no modo de redimensionamento
+bindsym $mod+r mode "resize"
+
+# ============================================================
+# BARRA DE INFORMAÇÕES
+# ============================================================
+
+bar {
+    status_command i3status
+}
+
+# ============================================================
+# ASSISTENTE DE CONFIGURAÇÃO
+# ============================================================
+
+# Desativado porque o arquivo já está configurado.
+# exec i3-config-wizard
+
+# Fastfetch - terminal personalizado
+for_window [class="Fastfetch"] floating enable, resize set 374 px 608 px, move position 30 px 35 px
+
+# Inicialização do ambiente personalizado
+exec --no-startup-id ~/.local/bin/start-desktop.sh
+
+bindsym Print exec flameshot gui

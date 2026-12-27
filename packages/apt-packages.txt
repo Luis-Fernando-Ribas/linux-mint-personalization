@@ -1,0 +1,28 @@
+# Window manager
+i3
+i3status
+i3lock
+xss-lock
+
+# Interface
+dex
+rofi
+gnome-terminal
+
+# Desktop customization
+conky-all
+nitrogen
+volumeicon-alsa
+
+# Utilities
+flameshot
+jq
+iproute2
+
+# Audio and network
+pavucontrol
+pulseaudio-utils
+network-manager-gnome
+
+# Hardware sensors
+lm-sensors
