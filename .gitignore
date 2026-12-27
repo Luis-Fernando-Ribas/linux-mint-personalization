@@ -1,0 +1,22 @@
+# Git
+.git/
+
+# Arquivos temporários
+*.tmp
+*.bak
+*.old
+*~
+
+# Logs
+*.log
+
+# Backups locais
+backups/
+*.backup
+
+# Configurações pessoais do ambiente
+bg-saved.cfg
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
