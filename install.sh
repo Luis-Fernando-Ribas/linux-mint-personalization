@@ -169,6 +169,34 @@ backup_file() {
     fi
 }
 
+# Instalar arquivo com substituição atômica.
+install_file_atomic() {
+    local origem="$1"
+    local destino="$2"
+    local modo="${3:-}"
+    local diretorio
+
+    diretorio="$(dirname -- "$destino")"
+
+    TEMP_INSTALL="$(mktemp "$diretorio/.${destino##*/}.tmp.XXXXXX")"
+
+    if [[ -n "$modo" ]]; then
+        install -m "$modo" -- "$origem" "$TEMP_INSTALL"
+    else
+        cp -p -- "$origem" "$TEMP_INSTALL"
+    fi
+
+    if ! cmp -s "$origem" "$TEMP_INSTALL"; then
+        error "Falha ao preparar o arquivo temporário: $destino"
+    fi
+
+    backup_file "$destino"
+
+    mv -f -- "$TEMP_INSTALL" "$destino"
+    TEMP_INSTALL=""
+
+    log "Arquivo instalado atomicamente: $destino"
+}
 
 # Detectar interface de rede.
 INTERFACE="$(bash "$PROJECT_DIR/scripts/get-network-interface.sh")"
@@ -199,20 +227,36 @@ fi
 
 # Preparar configuração do Conky.
 TEMP_CONKY="$(mktemp)"
-trap 'rm -f "$TEMP_CONKY"' EXIT
+TEMP_INSTALL=""
+TEMP_SECTION=""
+
+cleanup() {
+    if [[ -n "$TEMP_CONKY" ]]; then
+        rm -f -- "$TEMP_CONKY" || true
+    fi
+
+    if [[ -n "$TEMP_INSTALL" ]]; then
+        rm -f -- "$TEMP_INSTALL" || true
+    fi
+
+    if [[ -n "$TEMP_SECTION" ]]; then
+        rm -f -- "$TEMP_SECTION" || true
+    fi
+}
+
+trap cleanup EXIT
 
 sed \
     -e "s/@NETWORK_INTERFACE@/$INTERFACE/g" \
     -e "s/@BATTERY_DEVICE@/$BATERIA/g" \
     "$PROJECT_DIR/config/conky/conky.conf" > "$TEMP_CONKY"
-
+chmod --reference="$PROJECT_DIR/config/conky/conky.conf" "$TEMP_CONKY"
 
 # Remover uma seção do Conky pelo título.
 remover_secao_conky() {
     local titulo="$1"
-    local temporario
 
-    temporario="$(mktemp)"
+    TEMP_SECTION="$(mktemp)"
 
     if ! awk -v titulo="$titulo" '
         index($0, titulo) > 0 {
@@ -228,12 +272,13 @@ remover_secao_conky() {
         !ocultar {
             print
         }
-    ' "$TEMP_CONKY" > "$temporario"; then
-        rm -f "$temporario"
+    ' "$TEMP_CONKY" > "$TEMP_SECTION"; then
         error "Falha ao remover a seção $titulo do Conky."
     fi
 
-    mv "$temporario" "$TEMP_CONKY"
+    chmod --reference="$TEMP_CONKY" "$TEMP_SECTION"
+    mv -- "$TEMP_SECTION" "$TEMP_CONKY"
+    TEMP_SECTION=""
 }
 
 
@@ -254,6 +299,7 @@ fi
 install_config() {
     local origem="$1"
     local destino="$2"
+
     check_destination "$destino"
 
     if [[ -f "$destino" ]] && cmp -s "$origem" "$destino"; then
@@ -261,9 +307,7 @@ install_config() {
         return
     fi
 
-    backup_file "$destino"
-    cp "$origem" "$destino"
-    log "Instalado: $destino"
+    install_file_atomic "$origem" "$destino"
 }
 
 install_config \
@@ -276,9 +320,9 @@ if [[ -f "$CONFIG_DIR/conky/conky.conf" ]] &&
    cmp -s "$TEMP_CONKY" "$CONFIG_DIR/conky/conky.conf"; then
     log "Sem alterações: $CONFIG_DIR/conky/conky.conf"
 else
-    backup_file "$CONFIG_DIR/conky/conky.conf"
-    cp "$TEMP_CONKY" "$CONFIG_DIR/conky/conky.conf"
-    log "Instalado: $CONFIG_DIR/conky/conky.conf"
+    install_file_atomic \
+        "$TEMP_CONKY" \
+        "$CONFIG_DIR/conky/conky.conf"
 fi
 
 install_config \
@@ -294,16 +338,17 @@ install_script() {
     local origem="$1"
     local nome="$2"
     local destino="$BIN_DIR/$nome"
+
     check_destination "$destino"
 
-    if [[ -f "$destino" ]] && cmp -s "$origem" "$destino"; then
-        chmod 755 "$destino"
+    if [[ -f "$destino" ]] &&
+       cmp -s "$origem" "$destino" &&
+       [[ -x "$destino" ]]; then
         log "Sem alterações: $destino"
         return
     fi
 
-    backup_file "$destino"
-    install -m 755 "$origem" "$destino"
+    install_file_atomic "$origem" "$destino" "755"
 
     log "Script instalado: $destino"
 }
