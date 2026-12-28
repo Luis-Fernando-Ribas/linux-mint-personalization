@@ -108,6 +108,9 @@ chmod +x install.sh
 
 O instalador verifica dependências, identifica a interface de rede e a bateria, prepara a configuração do Conky e instala os arquivos nos diretórios correspondentes.
 
+A instalação não exige uma interface de rede com rota padrão. Quando nenhuma interface é detectada, o instalador remove automaticamente a seção REDE do Conky, preservando as demais funcionalidades. O mesmo comportamento se aplica à seção BATERIA quando o equipamento não possui bateria.
+
+
 ### 4. Aplicar as configurações
 
 Após a instalação, reinicie ou recarregue a sessão do i3 para aplicar as configurações.
@@ -155,8 +158,6 @@ Algumas funcionalidades dependem de ferramentas adicionais:
 O pacote `lm-sensors` permite obter informações de sensores de hardware utilizadas pelo Conky.
 
 ## Limitações conhecidas
-
-- O instalador atualmente exige uma interface de rede com rota padrão.
 
 - O funcionamento dos sensores depende do hardware e da disponibilidade de `lm-sensors`.
 

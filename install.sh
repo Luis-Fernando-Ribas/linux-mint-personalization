@@ -169,12 +169,15 @@ backup_file() {
     fi
 }
 
+
 # Detectar interface de rede.
 INTERFACE="$(bash "$PROJECT_DIR/scripts/get-network-interface.sh")"
 
-if [[ -z "$INTERFACE" ]]; then
+if [[ -n "$INTERFACE" ]]; then
+    log "Interface detectada: $INTERFACE"
+else
     warn "Nenhuma interface de rede padrão foi detectada."
-    error "Instalação interrompida para evitar uma configuração Conky inválida."
+    warn "A seção de rede será removida do Conky."
 fi
 
 # Detectar bateria.
@@ -187,8 +190,6 @@ for item in /sys/class/power_supply/*; do
         break
     fi
 done
-
-log "Interface detectada: $INTERFACE"
 
 if [[ -n "$BATERIA" ]]; then
     log "Bateria detectada: $BATERIA"
@@ -205,12 +206,16 @@ sed \
     -e "s/@BATTERY_DEVICE@/$BATERIA/g" \
     "$PROJECT_DIR/config/conky/conky.conf" > "$TEMP_CONKY"
 
-# Remover seção de bateria quando o equipamento não possuir bateria.
-if [[ -z "$BATERIA" ]]; then
-    TEMP_SEM_BATERIA="$(mktemp)"
 
-    awk '
-        /BATERIA/ {
+# Remover uma seção do Conky pelo título.
+remover_secao_conky() {
+    local titulo="$1"
+    local temporario
+
+    temporario="$(mktemp)"
+
+    if ! awk -v titulo="$titulo" '
+        index($0, titulo) > 0 {
             ocultar = 1
             next
         }
@@ -223,11 +228,27 @@ if [[ -z "$BATERIA" ]]; then
         !ocultar {
             print
         }
-    ' "$TEMP_CONKY" > "$TEMP_SEM_BATERIA"
+    ' "$TEMP_CONKY" > "$temporario"; then
+        rm -f "$temporario"
+        error "Falha ao remover a seção $titulo do Conky."
+    fi
 
-    mv "$TEMP_SEM_BATERIA" "$TEMP_CONKY"
+    mv "$temporario" "$TEMP_CONKY"
+}
+
+
+# Remover rede quando não houver interface disponível.
+if [[ -z "$INTERFACE" ]]; then
+    remover_secao_conky "REDE"
+    log "Seção de rede removida da configuração do Conky."
+fi
+
+# Remover bateria quando o equipamento não possuir bateria.
+if [[ -z "$BATERIA" ]]; then
+    remover_secao_conky "BATERIA"
     log "Seção de bateria removida da configuração do Conky."
 fi
+
 
 # Instalar configurações.
 install_config() {
