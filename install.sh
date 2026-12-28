@@ -5,7 +5,30 @@
 
 set -Eeuo pipefail
 
+# Validar usuário de execução.
+if [[ "$EUID" -eq 0 ]]; then
+    printf '[ERRO] Execute este instalador como usuário comum, sem sudo.\n' >&2
+    exit 1
+fi
+
+# Validar sistema operacional.
+if [[ ! -r /etc/os-release ]]; then
+    printf '[ERRO] Não foi possível identificar o sistema operacional.\n' >&2
+    exit 1
+fi
+
+source /etc/os-release
+
+if [[ "${ID:-}" != "linuxmint" ]] &&
+   [[ " ${ID_LIKE:-} " != *" ubuntu "* ]] &&
+   [[ " ${ID_LIKE:-} " != *" debian "* ]]; then
+    printf '[ERRO] Sistema não suportado: %s\n' "${PRETTY_NAME:-desconhecido}" >&2
+    printf '[INFO] Este instalador requer Linux Mint ou uma distribuição baseada em Ubuntu/Debian.\n' >&2
+    exit 1
+fi
+
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
 CONFIG_DIR="$HOME/.config"
 BIN_DIR="$HOME/.local/bin"
 STATE_DIR="$HOME/.local/state/linux-mint-personalization"
@@ -136,6 +159,42 @@ for destino in "${DESTINOS[@]}"; do
 done
 
 log "Destinos verificados."
+
+# Apresentar resumo da instalação.
+mostrar_cabecalho() {
+    local sistema="${PRETTY_NAME:-Sistema desconhecido}"
+    local usuario
+    local diretorio
+
+    usuario="$(id -un)"
+    diretorio="$PROJECT_DIR"
+
+    printf '\n'
+    printf '%s\n' '=================================================='
+    printf '%s\n' '             LINUX MINT PERSONALIZATION'
+    printf '%s\n' '          Ambiente desktop personalizado com i3wm'
+    printf '%s\n' '=================================================='
+    printf '\n'
+
+    printf '  SISTEMA:     %s\n' "$sistema"
+    printf '  USUÁRIO:     %s\n' "$usuario"
+    printf '  DIRETÓRIO:   %s\n' "$diretorio"
+
+    printf '\n'
+    printf '%s\n' '--------------------------------------------------'
+    printf '%s\n' '  [OK] Sistema operacional compatível'
+    printf '%s\n' '  [OK] Usuário autorizado'
+    printf '%s\n' '  [OK] Estrutura do projeto'
+    printf '%s\n' '  [OK] Dependências obrigatórias'
+    printf '%s\n' '  [OK] Destinos de instalação'
+    printf '%s\n' '--------------------------------------------------'
+    printf '\n'
+    printf '%s\n' '  Iniciando instalação do ambiente...'
+    printf '%s\n' '=================================================='
+    printf '\n'
+}
+
+mostrar_cabecalho
 
 # Criar diretórios de destino.
 mkdir -p \

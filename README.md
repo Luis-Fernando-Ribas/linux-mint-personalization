@@ -2,9 +2,9 @@
 
 Projeto pessoal de personalização e organização de um ambiente Linux Mint utilizando o gerenciador de janelas **i3wm**.
 
-O objetivo é construir um ambiente desktop funcional, organizado, visualmente consistente e reproduzível, permitindo que as configurações e ferramentas sejam instaladas em outras máquinas sem depender dos caminhos e das características específicas do computador original.
+O objetivo é construir um ambiente desktop funcional, organizado, visualmente consistente e reproduzível, permitindo instalar as configurações e ferramentas em outras máquinas sem depender dos caminhos e das características específicas do computador original.
 
-> **Status:** Em desenvolvimento — versão inicial 0.1.0.
+> **Status:** Em desenvolvimento — preparação da versão 1.0.0.
 
 ## Funcionalidades
 
@@ -22,7 +22,7 @@ O objetivo é construir um ambiente desktop funcional, organizado, visualmente c
 
 - **Volumeicon:** controle de áudio pela área de notificação.
 
-- **Scripts auxiliares:** inicialização do ambiente e gerenciamento de painéis.
+- **Scripts auxiliares:** inicialização do ambiente, gerenciamento de painéis e utilitários.
 
 
 ## Estrutura do projeto
@@ -84,9 +84,7 @@ cd linux-mint-personalization
 
 ### 2. Instalar as dependências
 
-A lista de pacotes APT está disponível em:
-
-`packages/apt-packages.txt`
+A lista de pacotes APT está disponível em `packages/apt-packages.txt`.
 
 Para instalar os pacotes listados:
 
@@ -106,10 +104,13 @@ chmod +x install.sh
 ./install.sh
 ```
 
-O instalador verifica dependências, identifica a interface de rede e a bateria, prepara a configuração do Conky e instala os arquivos nos diretórios correspondentes.
+**Importante:** execute o instalador como usuário comum, sem `sudo`.
 
-A instalação não exige uma interface de rede com rota padrão. Quando nenhuma interface é detectada, o instalador remove automaticamente a seção REDE do Conky, preservando as demais funcionalidades. O mesmo comportamento se aplica à seção BATERIA quando o equipamento não possui bateria.
+O instalador verifica o usuário de execução, a compatibilidade do sistema operacional, as dependências obrigatórias e os destinos de instalação antes de aplicar as configurações.
 
+O projeto foi desenvolvido inicialmente para Linux Mint e aceita também distribuições identificadas como baseadas em Ubuntu ou Debian.
+
+Durante a instalação, são identificadas automaticamente a interface de rede e a bateria disponíveis no equipamento. Quando algum desses componentes não é detectado, a seção correspondente é removida da configuração do Conky, preservando as demais funcionalidades.
 
 ### 4. Aplicar as configurações
 
@@ -129,6 +130,8 @@ O instalador foi desenvolvido para evitar alterações desnecessárias e preserv
 
 - Instala scripts com permissões de execução.
 
+- Evita depender de caminhos específicos do computador original.
+
 - Não substitui a configuração pessoal de papel de parede do Nitrogen (`bg-saved.cfg`).
 
 
@@ -138,7 +141,7 @@ Os backups são armazenados em:
 ~/.local/state/linux-mint-personalization/backups/
 ```
 
-**Observação:** o instalador ainda não possui rollback automático caso ocorra uma falha durante a aplicação das alterações.
+**Limitação:** o instalador ainda não possui rollback automático global caso ocorra uma falha durante a aplicação das alterações.
 
 ## Dependências opcionais
 
@@ -165,14 +168,14 @@ O pacote `lm-sensors` permite obter informações de sensores de hardware utiliz
 
 - O comando `pokemon` depende do Fastfetch e requer que `~/.local/bin` esteja no PATH para ser executado diretamente pelo terminal.
 
-- O projeto está sendo desenvolvido e testado inicialmente no Linux Mint.
+- O projeto foi desenvolvido e testado inicialmente no Linux Mint. A compatibilidade com outras distribuições baseadas em Ubuntu ou Debian não representa garantia de funcionamento em todos os ambientes.
 
 
 ## Desenvolvimento
 
-Este projeto está sendo desenvolvido em etapas, com atualizações e commits publicados progressivamente no GitHub.
+O projeto foi desenvolvido em etapas, com atualizações e commits publicados progressivamente no GitHub.
 
-A intenção é ampliar a portabilidade, melhorar a segurança do instalador, documentar os componentes e validar a instalação em ambientes diferentes.
+O foco está na portabilidade das configurações, na segurança do instalador, na organização dos componentes e na possibilidade de reproduzir o ambiente em outras máquinas.
 
 ## Autor
 
